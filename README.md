@@ -4,9 +4,9 @@
 
 ## 访问
 
-当前上线链接：<https://openai-math-watch.app.workbuddy.host/?sharecode=AY2HALLCBD>
+GitHub Pages：<https://F0646499.github.io/openai-math-watch/>
 
-GitHub Pages 待绑定：当前 GitHub CLI 授权为只读应用令牌，无法创建仓库或推送代码。重新授权后可发布到专用仓库。
+备用分享链接：<https://openai-math-watch.app.workbuddy.host/?sharecode=AY2HALLCBD>
 
 ## 文件说明
 
