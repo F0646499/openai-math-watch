@@ -4,7 +4,7 @@
 
 ## 访问
 
-GitHub Pages：<https://F0646499.github.io/openai-math-watch/>
+GitHub Pages：<https://f0646499.github.io/openai-math-watch/>
 
 备用分享链接：<https://openai-math-watch.app.workbuddy.host/?sharecode=AY2HALLCBD>
 
