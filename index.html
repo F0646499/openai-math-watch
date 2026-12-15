@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="数学突破监控">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>OpenAI 数学突破监控</title>
+<style>
+:root{color-scheme:dark;--bg:#09101e;--panel:#121c30;--line:#293853;--muted:#9aabc5;--text:#eef4ff;--green:#4ade80;--red:#fb7185;--blue:#8bd5ff;--amber:#fbbf24}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#1a2b4b 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(100%,760px);margin:auto;padding:24px 16px 42px}.eyebrow{font-size:12px;color:var(--blue);letter-spacing:.12em;font-weight:750}
+h1{font-size:clamp(27px,8vw,40px);line-height:1.15;letter-spacing:-.04em;margin:8px 0}.subtitle{color:var(--muted);margin:8px 0 20px;font-size:14px}
+.panel{background:linear-gradient(145deg,#152139,#10182a);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 32px #0003}
+.statusrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dot{width:11px;height:11px;border-radius:50%;background:var(--amber);flex:none}.dot.ok{background:var(--green);box-shadow:0 0 12px #4ade8066}.dot.alert{background:var(--red);box-shadow:0 0 12px #fb718566}
+.status{font-size:19px;font-weight:750}.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 9px}.meta{font-size:12px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}.metric{background:#0a1324;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.metric strong{display:block;font-size:18px;overflow-wrap:anywhere}.metric span{font-size:12px;color:var(--muted)}
+h2{font-size:17px;margin:0 0 12px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+select,button{width:100%;min-height:46px;border-radius:12px;border:1px solid #354765;background:#1a2942;color:var(--text);padding:10px 12px;font:inherit;font-size:15px}
+button{font-weight:700;cursor:pointer;touch-action:manipulation}.primary{background:#d9efff;color:#102035;border-color:#d9efff}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.notice{font-size:12px;color:#f6d99b;background:#30271366;border-left:3px solid var(--amber);border-radius:0 9px 9px 0;padding:10px 11px;margin-top:14px}
+.feed{white-space:pre-wrap;overflow-wrap:anywhere;background:#091221;border:1px solid var(--line);padding:13px;border-radius:12px;max-height:48vh;overflow:auto;font:12px/1.65 ui-monospace,monospace;color:#d3def2}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:13px}a{color:var(--blue);text-decoration:none}
+.help{font-size:13px;color:var(--muted)}footer{font-size:11px;color:var(--muted);margin-top:20px}
+@media(min-width:600px){main{padding-top:40px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{grid-template-columns:1fr 1fr 1fr}.buttons{display:flex}.buttons button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+ <div class="eyebrow">研究动态 · 自动监控</div>
+ <h1>OpenAI 数学突破监控</h1>
+ <p class="subtitle">监控 OpenAI 数学研究仓库的更新，及时发现新的论文记录、证明进展与研究动态。</p>
+
+ <section class="panel">
+  <div class="statusrow"><span id="dot" class="dot"></span><div id="status" class="status">正在连接 GitHub…</div><span id="badge" class="pill">首次检查中</span></div>
+  <div id="detail" class="meta">监控目标：openai/math · main/history.md</div>
+  <div class="metrics">
+   <div class="metric"><strong id="lastCheck">—</strong><span>上次检查时间</span></div>
+   <div class="metric"><strong id="lastChange">—</strong><span>最近发现更新</span></div>
+   <div class="metric"><strong id="intervalLabel">1 分钟</strong><span>自动检查频率</span></div>
+  </div>
+  <div class="notice">重要：网页保持打开且处于前台时会自动检查。手机锁屏或系统回收浏览器后，自动检查可能暂停；重新打开网页会立即检查。</div>
+ </section>
+
+ <section class="panel">
+  <h2>监控设置</h2>
+  <div class="controls">
+   <label class="field">自动检查频率
+    <select id="interval"><option value="30">每 30 秒</option><option value="60" selected>每 1 分钟</option><option value="180">每 3 分钟</option><option value="300">每 5 分钟</option><option value="900">每 15 分钟</option></select>
+   </label>
+   <label class="field">更新提醒
+    <select id="notify"><option value="on">开启通知</option><option value="off">关闭通知</option></select>
+   </label>
+  </div>
+  <div class="buttons">
+   <button class="primary" id="checkNow">立即检查更新</button>
+   <button id="permission">开启手机通知</button>
+  </div>
+  <p class="help" id="notifyHelp">建议将网页添加到手机主屏幕，方便随时打开查看。</p>
+ </section>
+
+ <section class="panel">
+  <div class="statusrow" style="justify-content:space-between"><h2 style="margin:0">最新变化</h2><span id="changePill" class="pill">等待更新</span></div>
+  <p id="changeSummary" class="help">首次成功检查后，这里会显示相对上次版本新增的内容。</p>
+  <pre id="diff" class="feed">正在获取 history.md…</pre>
+  <div class="links"><a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">查看 history.md ↗</a><a href="https://github.com/openai/math/commits/main/history.md" target="_blank" rel="noopener">查看提交历史 ↗</a></div>
+ </section>
+
+ <section class="panel">
+  <h2>手机使用说明</h2>
+  <p class="help"><b>iPhone：</b>用 Safari 打开部署后的网址，点“分享”→“添加到主屏幕”。通知需 iOS 版本及网站条件支持。</p>
+  <p class="help"><b>安卓：</b>用 Chrome 打开网址，点浏览器菜单→“安装应用”或“添加到主屏幕”，并允许通知。</p>
+  <p class="help">首次打开会保存当前文件作为比较基线；之后检测到变化时会显示新增行。内容变化不等于数学结论已获独立验证。</p>
+ </section>
+ <footer>数据源：GitHub 公共仓库。监控记录保存在本机浏览器；清除浏览器网站数据可能清除基线。</footer>
+</main>
+<script>
+const RAW='https://raw.githubusercontent.com/openai/math/main/history.md';
+const KEY='openai-math-watch-mobile-v2';
+const $=id=>document.getElementById(id);
+let timer=null,busy=false,state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function time(d=new Date()){return d.toLocaleString()}
+function status(kind,title,detail){$('dot').className='dot '+(kind||'');$('status').textContent=title;$('detail').textContent=detail||'监控目标：openai/math · main/history.md'}
+function additions(oldText,newText){const old=new Set((oldText||'').split('\n').map(x=>x.trim()).filter(Boolean));return newText.split('\n').filter(x=>x.trim()&&!old.has(x.trim())).join('\n')}
+function alertUser(title,body){
+ if($('notify').value!=='on'||!('Notification'in window)||Notification.permission!=='granted')return;
+ try{new Notification(title,{body:body.slice(0,160),icon:'./icon-192.png',tag:'math-watch-update'})}catch(e){}
+}
+async function check(){
+ if(busy)return;busy=true;$('checkNow').textContent='正在检查…';
+ try{
+  const r=await fetch(RAW+'?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('GitHub 返回状态 '+r.status);
+  const content=await r.text();if(!content.trim())throw Error('文件内容为空');
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content));
+  const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const now=new Date();$('lastCheck').textContent=now.toLocaleTimeString();
+  if(!state.hash){
+   state={hash,content,lastCheck:now.toISOString(),lastChange:null};save();
+   status('ok','监控已启动','已保存初始版本；之后的变化会在这里提醒。');
+   $('badge').textContent='基线已建立';$('diff').textContent=content.slice(0,18000);
+   $('changeSummary').textContent='这是当前仓库记录，已作为后续比较基线。';
+  }else if(hash!==state.hash){
+   const added=additions(state.content||'',content);
+   state={hash,content,lastCheck:now.toISOString(),lastChange:now.toISOString()};save();
+   const shown=added||'文件发生变化，但未检测到纯新增行；可能有内容修改或删除，请查看 GitHub 提交差异。';
+   status('alert','发现新更新！','history.md 已发生变化 · '+time(now));
+   $('badge').textContent='发现更新';$('changePill').textContent='内容已变化';
+   $('changeSummary').textContent='以下为相对上次版本新增的行。完整修改请打开 GitHub 查看差异。';
+   $('diff').textContent=shown;$('lastChange').textContent=now.toLocaleTimeString();
+   alertUser('OpenAI 数学仓库有更新',shown);
+  }else{
+   state.lastCheck=now.toISOString();save();status('ok','暂未发现更新','最近检查：'+time(now));
+   $('badge').textContent='已是最新';if(!state.lastChange)$('changePill').textContent='暂无新变化';
+  }
+ }catch(e){status('alert','检查失败',e.message+'。请检查网络后重试。');$('badge').textContent='连接失败'}
+ finally{busy=false;$('checkNow').textContent='立即检查更新'}
+}
+function schedule(){if(timer)clearInterval(timer);const n=Number($('interval').value);$('intervalLabel').textContent=n<60?n+' 秒':n/60+' 分钟';timer=setInterval(check,n*1000)}
+$('checkNow').addEventListener('click',check);$('interval').addEventListener('change',schedule);
+$('permission').addEventListener('click',async()=>{
+ if(!('Notification'in window)){alert('当前浏览器不支持网页通知。');return}
+ if(!window.isSecureContext){alert('通知功能需要 HTTPS 安全网址。请先将网页部署到 HTTPS 网站。');return}
+ const p=await Notification.requestPermission();
+ $('notifyHelp').textContent=p==='granted'?'通知权限已开启。':p==='denied'?'通知被拒绝，请在手机系统或浏览器设置中允许。':'尚未授予通知权限。';
+});
+$('notify').addEventListener('change',()=>{if($('notify').value==='on'&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission()});
+if(state.hash){$('lastChange').textContent=state.lastChange?new Date(state.lastChange).toLocaleTimeString():'—';$('lastCheck').textContent=state.lastCheck?new Date(state.lastCheck).toLocaleTimeString():'—';$('diff').textContent='已读取本机保存的监控基线。正在检查最新版本…'}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+schedule();check();
+</script>
+</body></html>
